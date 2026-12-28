@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>William Lu Ban Ruler</title>
+<meta name="description" content="Check whether a size in cm is lucky on the Lu Ban ruler.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#b3121b"><meta name="apple-mobile-web-app-title" content="William Lu Ban Ruler">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Noto Serif TC";src:url(serif-tc.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Noto Sans";src:url(sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161211);--ink:light-dark(#1c1210,#f6ece4);--soft:light-dark(#6b5a54,#b9a89f);--line:light-dark(#e4d9d2,#3c312d);--red:light-dark(#b3121b,#ff8078);--fill:#b3121b;--tape:#ffd52e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2}
+.zh{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900}
+.wrap{max-width:860px;margin:auto;padding-inline:16px}
+button,input{font:inherit;color:inherit;border-radius:8px}button{min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--fill);color:#fff;padding-block:20px 24px;transition:background .2s}
+#top.bad{background:#171313}
+#top h1{font-size:18px;font-weight:600}
+#verdict{font-size:clamp(30px,8vw,46px);font-weight:800;line-height:1.08;margin-top:10px}
+#why{margin-top:6px;min-height:3em}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar a{color:#fff;font-size:14px;white-space:nowrap;padding-block:11px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.modes button{background:transparent;border:1.5px solid #ffffff80;font-size:14px;line-height:1.2;padding:6px}
+.modes [aria-pressed=true]{background:#fff;color:#1c1210;border-color:#fff;font-weight:600}
+#tape{position:relative;margin-block:18px;background:var(--tape);color:#1c1210;border-block:3px solid #6b4c00}
+#sc{overflow-x:auto;overflow-y:hidden;display:flex;scrollbar-width:none;touch-action:pan-x pan-y}
+#sc::-webkit-scrollbar{display:none}
+#sc::before,#sc::after{content:"";flex:0 0 50%}
+#in{position:relative;flex:none;height:226px}
+.sec{position:absolute;height:88px;border-left:3px solid #1c1210;border-bottom:1.5px solid #1c1210}
+.sec>b{position:sticky;left:0;display:inline-block;font-size:14px;line-height:24px;padding:0 8px;color:#fff;background:#1c1210;white-space:nowrap}
+.sec.r>b{background:#b3121b}
+.sec>b .zh{font-size:17px}
+.sec>div{position:absolute;inset:26px 0 0;display:grid;grid-template-columns:repeat(4,1fr)}
+.sec i{font-style:normal;font-size:24px;display:grid;place-items:center;border-left:1px solid #1c121066}
+.sec i:first-child{border:0}
+.sec.r i{color:#b3121b}.sec i.on{background:#fff6c9;box-shadow:inset 0 0 0 2.5px currentColor}
+#ticks{position:absolute;left:-1px;right:-1px;top:176px;height:20px;background:repeating-linear-gradient(90deg,#1c1210 0 2px,transparent 2px 88px),repeating-linear-gradient(90deg,#1c1210 0 1px,transparent 1px 8.8px) 0 0/100% 10px no-repeat}
+.n{position:absolute;top:195px;width:60px;margin-left:-30px;text-align:center;font-weight:800;font-size:19px;line-height:28px}
+#pin{position:absolute;left:50%;top:-10px;bottom:0;width:2px;margin-left:-1px;background:#0a5c3a;pointer-events:none}
+#pin::before{content:"";position:absolute;left:-10px;border:11px solid transparent;border-top:15px solid #fff;filter:drop-shadow(0 1px 1px #0008)}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(126px,2fr) repeat(2,minmax(0,1fr));gap:6px}
+.ctl button{background:#ffffff24;border:0;font-weight:600;padding:0;min-height:54px}
+.ctl label{display:flex;align-items:center;background:#fff;color:#1c1210;border-radius:8px;padding-inline:8px}
+.ctl input{width:100%;border:0;background:none;font-size:23px;font-weight:800;text-align:right;outline:0;padding:0 4px 0 0;appearance:textfield;-moz-appearance:textfield}
+.ctl input::-webkit-inner-spin-button{appearance:none;margin:0}
+.ctl label:focus-within{outline:3px solid #2f7bff;outline-offset:2px}
+</style>
+<section id="top"><div class="wrap"><div class="bar"><h1>William Lu Ban Ruler <span class="zh">魯班尺</span></h1><a href="#how">How to use</a></div>
+<div aria-live="polite"><p id="verdict"></p><p id="why"></p></div>
+<div class="modes" role="group" aria-label="What you are measuring">
+<button data-m="both">Both rows red</button><button data-m="top">Home and furniture</button><button data-m="low">Ancestral items</button></div></div>
+<div id="tape"><div id="sc" tabindex="0" role="slider" aria-label="Size in centimeters" aria-valuemin="0.1" aria-valuemax="400"><div id="in"><div id="ticks"></div></div></div><div id="pin"></div></div>
+<div class="wrap ctl"><button data-s="-10" aria-label="Minus 1 cm">−1</button><button data-s="-1" aria-label="Minus 0.1 cm">−0.1</button><label><input id="cm" type="number" inputmode="decimal" min="0.1" max="400" step="0.1" aria-label="Size in cm">cm</label><button data-s="1" aria-label="Plus 0.1 cm">+0.1</button><button data-s="10" aria-label="Plus 1 cm">+1</button></div>
+</section>
+<style>
+main section{padding-block:26px;border-bottom:1px solid var(--line)}
+#read{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.card{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:center}
+.card>.zh{font-size:46px;line-height:1.15;grid-row:span 3}
+.card strong{font-size:19px;line-height:1.25}.card span,.note{color:var(--soft);font-size:14px}
+.card.r>.zh,.card.r strong,.card.r b{color:var(--red)}
+#near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#near button{border:0;background:var(--fill);color:#fff;text-align:left;padding:12px 14px}
+#near b{display:block;white-space:nowrap;font-size:clamp(14px,4vw,24px);line-height:1.25}
+#near small{font-size:13px}
+form{display:flex;gap:8px;margin-top:14px}form input{flex:1;background:var(--bg);border:1.5px solid var(--soft);padding:0 12px;min-height:46px}
+form button{background:var(--ink);color:var(--bg);border:0;padding:0 18px;font-weight:600}
+ul{list-style:none;margin:8px 0 0;padding:0}li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+li button{background:none;border:0;padding:8px 0;text-align:left}li button:first-child{flex:1;overflow-wrap:anywhere}li button:last-child{padding-inline:12px;color:var(--soft)}
+.steps{list-style:decimal;padding-left:22px;max-width:66ch}.steps li{display:list-item;border:0;padding:5px 0}
+#inst{background:var(--fill);color:#fff;border:0;padding:0 18px;font-weight:600;margin-top:14px}
+#how p,.tips p{margin-top:10px;max-width:66ch}
+</style>
+<main class="wrap">
+<section id="read"></section>
+<section><h2 id="nh"></h2><div id="near"></div></section>
+<section><h2>Saved sizes</h2><form id="f"><input id="label" maxlength="40" placeholder="Desk depth" aria-label="Name for this size"><button>Save</button></form><ul id="list"></ul><p class="note" style="margin-top:8px">Kept in this browser only.</p></section>
+<section id="how"><h2>How to use this ruler</h2><ol class="steps">
+<li>Measure your item with a normal tape, in centimeters.</li>
+<li>Choose what you are measuring: <b>Home and furniture</b>, <b>Ancestral items</b>, or <b>Both rows red</b> for the strict check.</li>
+<li>Type the size in the white box, or slide the yellow tape. The buttons move it by 0.1 or 1 cm.</li>
+<li>Read the color. A red screen means lucky, a black screen means unlucky. The meaning of each word is shown below the tape.</li>
+<li>If it is unlucky, tap one of the <b>nearest lucky ranges</b> to see a size that works.</li>
+<li>To keep a size, type a name such as "Desk depth" and tap <b>Save</b>.</li></ol>
+<p><b>Example:</b> 88 cm is lucky on both rows. 90 cm is red on the top row but black on the lower row.</p>
+<div id="get"><h2 style="margin-top:22px">Put it on your phone</h2>
+<p><b>Android:</b> open this page in Chrome, tap the three-dot menu, then Add to Home screen or Install app.</p>
+<p><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</p>
+<button id="inst" hidden>Install app</button></div></section>
+<section class="tips"><h2>How to measure</h2>
+<p><b>Doors and windows:</b> measure the clear opening inside the frame.</p>
+<p><b>Furniture:</b> measure the full outer length, width and height.</p>
+<p><b>Which row:</b> the top row (<span class="zh">文公尺</span>) is for homes and furniture. The lower row (<span class="zh">丁蘭尺</span>) is for ancestral tablets and graves. Red on both is the strict version.</p>
+<p class="note">Cycles used: 42.9 cm on top, 38.8 cm below. Some schools use a 46.08 cm or 50.4 cm ruler, which gives different readings. Physical tapes can differ by a millimeter or two, so aim for the middle of a red range. This slides on screen and does not measure objects. Feng shui is a tradition, not a safety or comfort standard.</p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),P=88,MAX=4000;
+const T={len:42.9,name:'Top row 文公尺',s:[['財','Wealth',1,'財德 寶庫 六合 迎福'],['病','Sickness',0,'退財 公事 牢執 孤寡'],['離','Separation',0,'長庫 劫財 官鬼 失脫'],['義','Righteousness',1,'添丁 益利 貴子 大吉'],['官','Career and rank',1,'順科 橫財 進益 富貴'],['劫','Robbery',0,'死別 退口 離鄉 財失'],['害','Harm',0,'災至 死絕 病臨 口舌'],['本','Foundation',1,'財至 登科 進寶 興旺']]};
+const L={len:38.8,name:'Lower row 丁蘭尺',s:[['丁','Descendants',1,'福星 及第 財旺 登科'],['害','Harm',0,'口舌 病臨 死絕 災至'],['旺','Prosperity',1,'天德 喜事 進寶 納福'],['苦','Hardship',0,'失脫 官鬼 劫財 無嗣'],['義','Righteousness',1,'大吉 財旺 益利 天庫'],['官','Career and rank',1,'富貴 進寶 橫財 順科'],['死','Death',0,'離鄉 死別 退丁 失財'],['興','Rising fortune',1,'登科 貴子 添丁 興旺'],['失','Loss',0,'孤寡 牢執 公事 退財'],['財','Wealth',1,'迎福 六合 進寶 財德']]};
+const E={財德:'Wealth through virtue',寶庫:'Treasure vault',六合:'Harmony on all sides',迎福:'Welcoming blessings',退財:'Money draining away',公事:'Lawsuits and official trouble',牢執:'Imprisonment',孤寡:'Loneliness and widowhood',長庫:'Confinement, or long-term loss',劫財:'Wealth taken from you',官鬼:'Trouble with authorities',失脫:'Things lost or slipping away',添丁:'A new child in the family',益利:'Gains and profit',貴子:'Distinguished children',大吉:'Great luck',順科:'Success in exams',橫財:'Windfall',進益:'Growing income',富貴:'Riches and honor',死別:'Parting by death',退口:'Fewer people in the family',離鄉:'Leaving home',財失:'Loss of money',災至:'Disaster arrives',死絕:'The family line ends',病臨:'Illness arrives',口舌:'Quarrels and gossip',財至:'Wealth arrives',登科:'Passing top exams',進寶:'Incoming treasure',興旺:'Thriving',福星:'Lucky star',及第:'Exam honors',財旺:'Abundant wealth',天德:'Heavenly virtue',喜事:'Happy events',納福:'Receiving blessings',無嗣:'No heirs',天庫:'Heavenly storehouse',退丁:'Loss of descendants',失財:'Loss of money'};
+const at=(R,t)=>{const q=R.len/(R.s.length*4),k=Math.floor((t/10%R.len)/q+1e-9)%(R.s.length*4),s=R.s[k>>2],w=s[3].split(' ')[k&3];return{k,c:s[0],en:s[1],r:s[2],w}};
+const ok=(t,m)=>(m=='low'||at(T,t).r)&&(m=='top'||at(L,t).r);
+const cm=t=>(t/10).toFixed(1);
+let v=880,mode='both',saved=[];
+try{saved=JSON.parse(localStorage.luban||'[]')}catch{}
+const inn=$('in'),sc=$('sc');inn.style.width=MAX/10*P+'px';
+let h='';
+[[T,0],[L,88]].forEach(([R,y],j)=>{const w=R.len/R.s.length;for(let i=0;i*w<MAX/10;i++){const s=R.s[i%R.s.length];h+=`<div class="sec ${s[2]?'r':''}" style="left:${i*w*P}px;width:${w*P}px;top:${y}px"><b><span class="zh">${s[0]}</span> ${s[1]}</b><div>${s[3].split(' ').map((x,n)=>`<i class="zh" data-k="${j}-${i*4+n}">${x}</i>`).join('')}</div></div>`}});
+for(let i=0;i<=MAX/10;i++)h+=`<span class="n" style="left:${i*P}px">${i}</span>`;
+inn.insertAdjacentHTML('beforeend',h);
+const cells={};inn.querySelectorAll('i').forEach(e=>cells[e.dataset.k]=e);
+let on=[];
+// Edges of the unbroken lucky run around tenth-of-a-cm value t
+const run=t=>{let a=t,b=t;while(a>1&&ok(a-1,mode))a--;while(b<MAX&&ok(b+1,mode))b++;return[a,b]};
+const find=(t,d)=>{while(t>=1&&t<=MAX&&!ok(t,mode))t+=d;return t>=1&&t<=MAX?run(t):null};
+function draw(){
+ const a=at(T,v),b=at(L,v),good=ok(v,mode);
+ on.forEach(e=>e.classList.remove('on'));
+ on=[T,L].map((R,j)=>cells[j+'-'+Math.floor(v/10/(R.len/R.s.length/4)+1e-9)]).filter(Boolean);on.forEach(e=>e.classList.add('on'));
+ $('top').classList.toggle('bad',!good);
+ $('verdict').textContent=cm(v)+' cm is '+(good?'lucky':'unlucky');
+ const R=good&&run(v);
+ $('why').textContent=good?`Red from ${cm(R[0])} to ${cm(R[1])} cm${mode=='both'?' on both rows':''}.${v-R[0]<2||R[1]-v<2?' You are right at the edge, so move toward the middle.':''}`:mode!='both'?'This row reads black here.':a.r?'The top row is red, but the lower row is black.':b.r?'The lower row is red, but the top row is black.':'Both rows read black here.';
+ $('read').innerHTML=[[T,a],[L,b]].map(([R,x])=>`<div class="card ${x.r?'r':''}"><div class="zh">${x.w}</div><strong>${E[x.w]}</strong><div>${x.r?'Red, lucky':'Black, unlucky'}: <b class="zh">${x.c}</b> ${x.en}</div><span>${R.name}</span></div>`).join('');
+ const lo=find(good?R[0]-1:v,-1),hi=find(good?R[1]+1:v,1);
+ $('nh').textContent=good?'Other lucky ranges nearby':'Nearest lucky ranges';
+ $('near').innerHTML=[[lo,'Smaller'],[hi,'Larger']].map(([r,n])=>r?`<button data-go="${Math.round((r[0]+r[1])/2)}"><small>${n}</small><b>${cm(r[0])} to ${cm(r[1])} cm</b><small>Go to ${cm(Math.round((r[0]+r[1])/2))}</small></button>`:'').join('');
+ document.querySelectorAll('[data-m]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.m==mode));
+ sc.setAttribute('aria-valuenow',cm(v));sc.setAttribute('aria-valuetext',$('verdict').textContent);
+ if(document.activeElement!=$('cm'))$('cm').value=cm(v);
+}
+const clamp=t=>Math.min(MAX,Math.max(1,Math.round(t)));
+const go=(t,move=true)=>{v=clamp(t);if(move)sc.scrollLeft=v/10*P;draw()};
+sc.addEventListener('scroll',()=>{const t=clamp(sc.scrollLeft/P*10);if(t!=v){if(document.activeElement==$('cm'))$('cm').blur();go(t,false)}});
+sc.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageUp:10,PageDown:-10}[e.key];if(d){e.preventDefault();go(v+d)}});
+$('cm').addEventListener('input',e=>{const n=parseFloat(e.target.value);if(n>0)go(n*10)});
+$('cm').addEventListener('focus',e=>e.target.select());
+$('cm').addEventListener('blur',e=>e.target.value=cm(v));
+$('cm').addEventListener('keydown',e=>{if(e.key=='Enter')e.target.blur()});
+const list=()=>{$('list').replaceChildren(...saved.map((s,i)=>{const li=document.createElement('li'),a=document.createElement('button'),d=document.createElement('button');a.textContent=`${s.n}: ${cm(s.v)} cm`;a.onclick=()=>{go(s.v);scrollTo({top:0})};d.textContent='Remove';d.setAttribute('aria-label','Remove '+s.n);d.onclick=()=>{saved.splice(i,1);keep()};li.append(a,d);return li}))};
+const keep=()=>{try{localStorage.luban=JSON.stringify(saved)}catch{}list()};
+$('f').addEventListener('submit',e=>{e.preventDefault();saved.unshift({n:$('label').value.trim()||'Size',v});$('label').value='';keep()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.s)go(v+ +d.s);if(d.go)go(+d.go);if(d.m){mode=d.m;draw()}});
+list();go(v);
+let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});
+$('inst').addEventListener('click',()=>{ask?.prompt();ask=null;$('inst').hidden=true});
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('get').hidden=true;
+if('serviceWorker'in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
